@@ -1,0 +1,107 @@
+═══════════════════════════════════════════════════════════════
+  DEPLOY A NETLIFY EN 5 MINUTOS (sin Git)
+═══════════════════════════════════════════════════════════════
+
+PASO 1: Compilar localmente
+──────────────────────────
+$ npm run build
+
+Esto crea una carpeta `.next` que será publicada.
+
+
+PASO 2: Ir a Netlify
+────────────────────
+1. Abre https://app.netlify.com
+2. Inicia sesión (o crea cuenta gratis con GitHub/Google)
+3. En el panel, busca "Deploys"
+
+
+PASO 3: Subir tu app
+────────────────────
+OPCIÓN A (Más simple):
+  • Haz drag & drop de la carpeta `.next` en Netlify
+  • Espera a que se procese (1-2 minutos)
+
+OPCIÓN B (Si A no funciona):
+  • Comprime TODO el proyecto en ZIP
+  • Haz drag & drop del ZIP
+  • Espera a que Netlify lo descomprima y build
+
+
+PASO 4: Listo!
+──────────────
+Netlify te dará una URL como: https://xxxxx.netlify.app
+
+Probar que funcione:
+  ✓ Abre la URL
+  ✓ Navega a /dashboard
+  ✓ Navega a /projects/1
+  ✓ Comprueba que carga correctamente
+
+
+CONFIGURAR DOMINIO CUSTOM (Opcional)
+────────────────────────────────────
+1. Compra dominio (GoDaddy, Namecheap, etc)
+2. En Netlify → Site settings → Domain management
+3. Add custom domain → ingresa tu dominio
+4. Sigue instrucciones para cambiar servidores DNS
+5. Espera 15 min - 48 horas a que se propague
+
+
+PRÓXIMOS PASOS IMPORTANTES
+──────────────────────────
+□ Reemplaza "ca-pub-xxxxxxxxxxxxxxxx" en app/layout.tsx
+  con tu ID REAL de Google AdSense
+  
+□ Reemplaza "GA_ID" en components/cookie-banner.tsx
+  con tu Google Analytics ID
+  
+□ Registrate en Google AdSense: https://adsense.google.com
+  
+□ Crea propiedad en Google Analytics: https://analytics.google.com
+
+
+SI ALGO FALLA
+─────────────
+1. Verifica que `npm run build` funcione localmente
+   $ npm run build
+   
+2. Revisa los logs en Netlify:
+   Sitio → Deploys → Click en el deploy → "Deploy log"
+   
+3. Si ves "404 en rutas dinámicas":
+   • Netlify.toml ya está configurado
+   • Si sigue fallando, redeployed el sitio
+   
+
+ESTRUCTURA FINAL
+────────────────
+Tu proyecto tiene:
+
+✓ Imágenes reales de Unsplash en cada proyecto
+✓ SEO completo (metadata, robots.txt, sitemap)
+✓ Política de privacidad GDPR
+✓ Política de cookies
+✓ Banner de consentimiento
+✓ Dashboard con estadísticas
+✓ Alerta de proyectos en riesgo
+✓ Guardado local (localStorage)
+✓ Validación de formularios
+
+
+ARCHIVO DE CONFIGURACION
+────────────────────────
+netlify.toml     → Configuración de Netlify
+public/_redirects → Redireccionamiento SPA
+
+
+¿PREGUNTAS?
+────────────
+📖 Guía completa: NETLIFY_DEPLOY.md
+📋 Cambios realizados: CAMBIOS_REALIZADOS.md
+🔧 Troubleshooting: NETLIFY_DEPLOY.md → "Troubleshooting"
+
+
+¡LISTO PARA PRODUCCIÓN! 🚀
+
+═══════════════════════════════════════════════════════════════

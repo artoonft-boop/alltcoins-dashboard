@@ -1,0 +1,279 @@
+═══════════════════════════════════════════════════════════════════════════
+                         ESTRUCTURA DE RUTAS
+═══════════════════════════════════════════════════════════════════════════
+
+RUTAS PÚBLICAS (Visibles para usuarios)
+─────────────────────────────────────────
+
+/                               Página Principal
+├─ 6 proyectos de demostración
+├─ Búsqueda y filtrado
+├─ Botón "Nuevo Proyecto"
+└─ Cookie Banner (si es primera vez)
+
+
+/projects/[id]                  Detalle del Proyecto
+├─ Información completa
+├─ Progreso visual
+├─ Botón "Apoyar"
+├─ Alerta de riesgo (si <7 días y <50%)
+└─ Favoritos
+
+
+/dashboard                       Dashboard General
+├─ 4 tarjetas de estadísticas
+│  ├─ Total Recaudado
+│  ├─ Progreso Promedio
+│  ├─ Total Proyectos
+│  └─ En Riesgo (ROJO si > 0)
+├─ Botón "Nuevo Proyecto" (esquina superior derecha)
+└─ Grid de todos los proyectos
+
+
+/favorites                       Proyectos Favoritos
+├─ Tus proyectos guardados
+├─ Búsqueda y filtrado
+└─ Botón para eliminar de favoritos
+
+
+/analytics                       Analytics Dashboard
+├─ Gráficos y estadísticas
+├─ Proyectos más populares
+└─ Datos agregados
+
+
+/my-projects                     Mi Dashboard (Creador)
+├─ Tus proyectos creados
+├─ Estadísticas personales
+├─ Botón "Editar"
+└─ Botón "Eliminar"
+
+
+/privacidad                      Política de Privacidad
+├─ GDPR completo
+├─ Qué datos se recopilan
+├─ Derechos del usuario
+└─ Contacto
+
+
+/cookies                         Política de Cookies
+├─ Tipos de cookies
+├─ Duración y propósito
+├─ Cómo controlarlas
+└─ localStorage explicado
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+COMPONENTES PRINCIPALES
+─────────────────────────
+
+ProjectCard
+├─ Imagen (Unsplash)
+├─ Título y categoría
+├─ Descripción (line-clamp)
+├─ Progress bar
+├─ Recaudado vs Meta
+├─ Alerta ROJA (si en riesgo)
+├─ Botón corazón (favoritos)
+└─ Botón "Apoyar"
+
+
+CookieBanner
+├─ Mensaje de consentimiento
+├─ Links a /privacidad y /cookies
+├─ Botón "Aceptar todo"
+├─ Botón "Rechazar"
+└─ Guarda en localStorage
+
+
+Navigation
+├─ Logo "Crowdfunding Central"
+├─ Menu desktop:
+│  ├─ Inicio
+│  ├─ Favoritos (con contador rojo)
+│  ├─ Analytics
+│  ├─ Mi Dashboard
+│  └─ Nuevo Proyecto
+├─ Menu mobile (hamburguesa)
+└─ Responsive
+
+
+StartProjectOverlay
+├─ Formulario multi-paso
+├─ Paso 1: Datos básicos
+│  ├─ Título
+│  ├─ Descripción
+│  ├─ Meta ($)
+│  ├─ Categoría
+│  └─ Duración (días)
+├─ Paso 2: Imagen
+│  ├─ Búsqueda en Unsplash
+│  └─ Preview
+└─ Validación Zod
+
+
+DonationOverlay
+├─ Paso 1: Cantidad
+├─ Paso 2: Tipo (anónimo/con nombre)
+├─ Paso 3: Método de pago
+├─ Validación de montos
+├─ Confetti animation
+└─ Notificación (sonner)
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+ALMACENAMIENTO LOCAL (localStorage)
+──────────────────────────────────────
+
+Clave                           Contenido
+─────────────────────────────────────────
+crowdfunding_user_projects      Array de proyectos creados por el usuario
+crowdfunding_favorites          Array de IDs de proyectos favoritos
+crowdfunding_donations          Historial de donaciones
+cookies_accepted                "all" | "essential"
+theme-preference                "dark" | "light"
+session-id                      Identificador de sesión
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+FLUJO DE DATOS
+──────────────────
+
+User Context (ProjectsProvider)
+├─ userProjects: Project[]
+├─ allProjects: Project[]
+├─ favorites: (string | number)[]
+├─ addProject(project)
+├─ updateProject(id, updates)
+├─ deleteProject(id)
+├─ toggleFavorite(id)
+├─ isFavorite(id)
+├─ addDonation(projectId, amount)
+└─ isHydrated: boolean
+
+
+Project Type
+├─ id: string | number
+├─ title: string
+├─ description: string
+├─ goal: number
+├─ raised: number
+├─ daysLeft: number
+├─ category: string
+├─ imageSearchTerm: string
+├─ imageUrl?: string
+└─ backers?: number
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+VALIDACIONES (Zod Schemas)
+────────────────────────────
+
+ProjectSchema
+├─ title: string (min 3, max 100)
+├─ description: string (min 10, max 500)
+├─ goal: number (min 100)
+├─ category: string
+└─ daysLeft: number (1-365)
+
+
+DonationSchema
+├─ amount: number (min 1, max 100000)
+└─ message?: string (max 500)
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+LÓGICA DE ALERTA DE RIESGO
+──────────────────────────────
+
+Proyecto está EN RIESGO si:
+  IF (daysLeft < 7) AND (raised / goal * 100 < 50)
+    THEN mostrar alert ROJA en ProjectCard
+    AND mostrar contador en tarjeta "En Riesgo" del dashboard
+
+
+Ejemplo:
+  daysLeft: 3 días (< 7) ✓
+  raised: $4000
+  goal: $10000
+  progress: 40% (< 50%) ✓
+  → ALERTA ROJA
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+COOKIES Y CONSENTIMIENTO
+──────────────────────────
+
+Esenciales (Siempre):
+├─ session-id
+├─ theme-preference
+└─ cookies-consent
+
+
+Analytics (Si acepta):
+├─ _ga (Google Analytics)
+└─ _ga_* (sesiones)
+
+
+Publicidad (Si acepta):
+├─ ads/ga-audiences (Google AdSense)
+└─ NID (Google)
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+CATEGORÍAS DISPONIBLES
+──────────────────────
+
+education              Educación
+community              Comunidad
+technology             Tecnología
+environment            Medio Ambiente
+arts-culture           Artes y Cultura
+wellness               Bienestar
+
+
+═══════════════════════════════════════════════════════════════════════════
+
+ARCHIVOS CLAVE
+─────────────────
+
+CONFIG:
+  netlify.toml                    Configuración Netlify
+  public/_redirects               Routing para SPA
+
+DATA:
+  data/projects.json              Proyectos de demostración
+
+TYPES:
+  lib/types.ts                    Tipos TypeScript
+  lib/schemas.ts                  Esquemas de validación Zod
+
+CONTEXT:
+  contexts/projects-context.tsx   Estado global + localStorage
+
+COMPONENTS:
+  components/project-card.tsx
+  components/cookie-banner.tsx
+  components/start-project-overlay.tsx
+  components/donation-overlay.tsx
+  components/navigation.tsx
+
+PAGES:
+  app/page.tsx                    Página principal
+  app/dashboard/page.tsx          Dashboard
+  app/projects/[id]/page.tsx      Detalle proyecto
+  app/privacidad/page.tsx         Privacidad GDPR
+  app/cookies/page.tsx            Política cookies
+  app/favorites/page.tsx          Favoritos
+  app/analytics/page.tsx          Analytics
+  app/my-projects/page.tsx        Mi Dashboard
+
+
+═══════════════════════════════════════════════════════════════════════════
